@@ -102,171 +102,221 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final settings = widget.controller.settings!;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+    return Column(
       children: [
-        Text(l10n.settingsTitle,
-            style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 6),
-        Text(
-          l10n.settingsSubtitle,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        const SizedBox(height: 26),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.profileAndRepository,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 18),
-                TextField(
-                  controller: repositoryController,
-                  decoration: InputDecoration(
-                    labelText: l10n.repositoryUrlLabel,
-                    prefixIcon: const Icon(Icons.cloud_outlined),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
+            children: [
+              Text(l10n.settingsTitle,
+                  style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: 6),
+              Text(
+                l10n.settingsSubtitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 26),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.profileAndRepository,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: repositoryController,
+                        decoration: InputDecoration(
+                          labelText: l10n.repositoryUrlLabel,
+                          prefixIcon: const Icon(Icons.cloud_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: nameController,
+                        decoration: InputDecoration(
+                          labelText: l10n.displayNameLabel,
+                          prefixIcon: const Icon(Icons.person_outline),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: l10n.userIdLabelShort,
+                          prefixIcon: const Icon(Icons.alternate_email),
+                        ),
+                        child: Text(settings.userId),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.userIdHintText,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(
-                    labelText: l10n.displayNameLabel,
-                    prefixIcon: const Icon(Icons.person_outline),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.appearanceAndSync,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 18),
+                      DropdownButtonFormField<String>(
+                        key: ValueKey('theme-$themeMode'),
+                        initialValue: themeMode,
+                        decoration: InputDecoration(
+                          labelText: l10n.themeLabel,
+                          prefixIcon: const Icon(Icons.palette_outlined),
+                        ),
+                        items: [
+                          DropdownMenuItem(
+                              value: 'system', child: Text(l10n.themeSystem)),
+                          DropdownMenuItem(
+                              value: 'light', child: Text(l10n.themeLight)),
+                          DropdownMenuItem(
+                              value: 'dark', child: Text(l10n.themeDark)),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) setState(() => themeMode = value);
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<String>(
+                        key: ValueKey('locale-$localeCode'),
+                        initialValue: localeCode,
+                        decoration: InputDecoration(
+                          labelText: l10n.languageLabel,
+                          prefixIcon: const Icon(Icons.language),
+                        ),
+                        items: [
+                          DropdownMenuItem(
+                              value: 'system',
+                              child: Text(l10n.languageSystem)),
+                          DropdownMenuItem(
+                              value: 'ru', child: Text(l10n.languageRussian)),
+                          DropdownMenuItem(
+                              value: 'en', child: Text(l10n.languageEnglish)),
+                          DropdownMenuItem(
+                              value: 'ja', child: Text(l10n.languageJapanese)),
+                          DropdownMenuItem(
+                              value: 'ko', child: Text(l10n.languageKorean)),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) setState(() => localeCode = value);
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.userIdLabelShort,
-                    prefixIcon: const Icon(Icons.alternate_email),
+              ),
+              const SizedBox(height: 24),
+              Card(
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color:
+                                Theme.of(context).colorScheme.onErrorContainer,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.deleteWarning(settings.userId),
+                              style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: OutlinedButton.icon(
+                          onPressed: isSaving ? null : _deleteData,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                Theme.of(context).colorScheme.onErrorContainer,
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onErrorContainer
+                                  .withValues(alpha: 0.45),
+                            ),
+                          ),
+                          icon: const Icon(Icons.delete_forever_outlined),
+                          label: Text(l10n.deleteMyData),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(settings.userId),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.userIdHintText,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.appearanceAndSync,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 18),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('theme-$themeMode'),
-                  initialValue: themeMode,
-                  decoration: InputDecoration(
-                    labelText: l10n.themeLabel,
-                    prefixIcon: const Icon(Icons.palette_outlined),
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                        value: 'system', child: Text(l10n.themeSystem)),
-                    DropdownMenuItem(
-                        value: 'light', child: Text(l10n.themeLight)),
-                    DropdownMenuItem(
-                        value: 'dark', child: Text(l10n.themeDark)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => themeMode = value);
-                  },
-                ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<String>(
-                  key: ValueKey('locale-$localeCode'),
-                  initialValue: localeCode,
-                  decoration: InputDecoration(
-                    labelText: l10n.languageLabel,
-                    prefixIcon: const Icon(Icons.language),
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                        value: 'system', child: Text(l10n.languageSystem)),
-                    DropdownMenuItem(
-                        value: 'ru', child: Text(l10n.languageRussian)),
-                    DropdownMenuItem(
-                        value: 'en', child: Text(l10n.languageEnglish)),
-                    DropdownMenuItem(
-                        value: 'ja', child: Text(l10n.languageJapanese)),
-                    DropdownMenuItem(
-                        value: 'ko', child: Text(l10n.languageKorean)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => localeCode = value);
-                  },
-                ),
-              ],
+        Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(
+              top: BorderSide(color: Theme.of(context).dividerColor),
             ),
           ),
-        ),
-        if (formError != null) ...[
-          const SizedBox(height: 14),
-          Text(
-            formError!,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
-        const SizedBox(height: 18),
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            FilledButton.icon(
-              onPressed: isSaving ? null : _save,
-              icon: isSaving
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Text(l10n.saveSettings),
-            ),
-            OutlinedButton.icon(
-              onPressed: isSaving ? null : _deleteData,
-              icon: const Icon(Icons.delete_forever_outlined),
-              label: Text(l10n.deleteMyData),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        Card(
-          color: Theme.of(context).colorScheme.errorContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: Theme.of(context).colorScheme.onErrorContainer,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+          padding: const EdgeInsets.fromLTRB(32, 14, 32, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (formError != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
-                    l10n.deleteWarning(settings.userId),
+                    formError!,
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onErrorContainer,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
-              ],
-            ),
+              FilledButton.icon(
+                key: const ValueKey('save-settings-button'),
+                onPressed: isSaving ? null : _save,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  iconSize: 22,
+                ),
+                icon: isSaving
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_outlined),
+                label: Text(l10n.saveSettings),
+              ),
+            ],
           ),
         ),
       ],

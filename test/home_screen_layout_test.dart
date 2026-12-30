@@ -53,6 +53,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final l10n = lookupAppLocalizations(Locale(code));
+      final sidebar = find.byKey(const ValueKey('navigation-sidebar'));
+      expect(sidebar, findsOneWidget);
+      expect(tester.getTopLeft(sidebar).dy, 0);
       final settingsIcon = find.byIcon(Icons.settings_outlined);
       expect(settingsIcon, findsOneWidget);
       expect(tester.getCenter(settingsIcon).dx, closeTo(52, 1));
@@ -68,9 +71,14 @@ void main() {
       await tester.tap(find.text(l10n.navSettings));
       await tester.pumpAndSettle();
       expect(find.text(l10n.settingsSubtitle), findsOneWidget);
+      final saveButton = find.byKey(const ValueKey('save-settings-button'));
+      expect(saveButton, findsOneWidget);
+      final saveButtonSize = tester.getSize(saveButton);
+      expect(saveButtonSize.height, greaterThanOrEqualTo(54));
+      expect(saveButtonSize.width, greaterThan(300));
       await tester.drag(find.byType(ListView), const Offset(0, -700));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.saveSettings), findsOneWidget);
+      expect(find.text(l10n.deleteMyData), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

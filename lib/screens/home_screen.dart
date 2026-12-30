@@ -57,33 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          if (controller.isLoading || controller.isSaving)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18),
-              child: Center(
-                child: SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            )
-          else
-            IconButton(
-              onPressed: controller.sync,
-              tooltip: l10n.sync,
-              icon: const Icon(Icons.sync),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(right: 22, left: 8),
-            child: Center(child: Text(appSettings.displayName)),
-          ),
-        ],
-      ),
       body: Row(
         children: [
           Container(
+            key: const ValueKey('navigation-sidebar'),
             width: 104,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -93,43 +70,77 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Column(
               children: [
-                const SizedBox(height: 26),
+                const SizedBox(height: 24),
                 Icon(
                   Icons.track_changes,
                   color: Theme.of(context).colorScheme.primary,
                   size: 32,
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
                 for (var index = 0; index < destinations.length; index++)
                   _buildNavItem(context, index, destinations[index]),
               ],
             ),
           ),
-          Expanded(child: screens[selectedIndex]),
+          Expanded(
+            child: Column(
+              children: [
+                SizedBox(
+                  height: kToolbarHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 18, left: 18),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (controller.isLoading || controller.isSaving)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        else
+                          IconButton(
+                            onPressed: controller.sync,
+                            tooltip: l10n.sync,
+                            icon: const Icon(Icons.sync),
+                          ),
+                        const SizedBox(width: 4),
+                        Text(appSettings.displayName),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(child: screens[selectedIndex]),
+                if (controller.errorMessage != null)
+                  Material(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color:
+                                Theme.of(context).colorScheme.onErrorContainer,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                              child: Text(controller.localizedError(l10n))),
+                          TextButton(
+                            onPressed: controller.sync,
+                            child: Text(l10n.retry),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
-      bottomNavigationBar: controller.errorMessage == null
-          ? null
-          : Material(
-              color: Theme.of(context).colorScheme.errorContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      color: Theme.of(context).colorScheme.onErrorContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(controller.localizedError(l10n))),
-                    TextButton(
-                      onPressed: controller.sync,
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
-              ),
-            ),
     );
   }
 
