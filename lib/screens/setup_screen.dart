@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+
+import '../app_controller.dart';
+import '../services/git_sync_service.dart';
+
+class SetupScreen extends StatefulWidget {
+  const SetupScreen({required this.controller, super.key});
+
+  final AppController controller;
+
+  @override
+  State<SetupScreen> createState() => _SetupScreenState();
+}
+
+class _SetupScreenState extends State<SetupScreen> {
+  final repositoryController = TextEditingController(
+    text: 'git@github.com:ThetaInterface/TST.git',
+  );
+  final userIdController = TextEditingController();
+  final nameController = TextEditingController();
+  bool isConnecting = false;
+  String? error;
+
+  @override
+  void dispose() {
+    repositoryController.dispose();
+    userIdController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _connect() async {
+    if (repositoryController.text.trim().isEmpty ||
+        userIdController.text.trim().isEmpty ||
+        nameController.text.trim().isEmpty) {
+      setState(() => error = 'Заполните все поля.');
+      return;
+    }
+    setState(() {
+      isConnecting = true;
+      error = null;
+    });
+    try {
+      await widget.controller.configure(
+        repositoryUrl: repositoryController.text,
+        userId: userIdController.text,
+        displayName: nameController.text,
+      );
+    } on SyncException catch (exception) {
+      setState(() => error = exception.message);
+    } finally {
+      if (mounted) setState(() => isConnecting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.fitness_center, size: 44, color: colors.primary),
+                  const SizedBox(height: 22),
+                  Text(
+                    'Добро пожаловать в TST',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Подключите общий GitHub-репозиторий. Убедитесь, что SSH-ключ уже добавлен в GitHub.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 28),
+                  TextField(
+                    controller: repositoryController,
+                    decoration: const InputDecoration(
+                      labelText: 'SSH URL репозитория',
+                      hintText: 'git@github.com:organization/repository.git',
+                      prefixIcon: Icon(Icons.cloud_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: userIdController,
+                    decoration: const InputDecoration(
+                      labelText: 'Уникальный ID пользователя',
+                      hintText: 'например, alex_01',
+                      prefixIcon: Icon(Icons.alternate_email),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Отображаемое имя',
+                      prefixIcon: Icon(Icons.person_outline),
+                    ),
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: 16),
+                    Text(error!, style: TextStyle(color: colors.error)),
+                  ],
+                  const SizedBox(height: 26),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: isConnecting ? null : _connect,
+                      icon: isConnecting
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.link),
+                      label: Text(
+                        isConnecting
+                            ? 'Подключение...'
+                            : 'Подключить репозиторий',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
