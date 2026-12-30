@@ -81,8 +81,9 @@ class _WorkoutAppState extends State<WorkoutApp>
       home: AnimatedBuilder(
         animation: controller,
         builder: (context, _) {
-          if (!controller.isConfigured)
+          if (!controller.isConfigured) {
             return SetupScreen(controller: controller);
+          }
           return HomeScreen(controller: controller);
         },
       ),

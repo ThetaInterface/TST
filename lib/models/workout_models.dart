@@ -35,13 +35,13 @@ class Exercise {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'sets': sets,
-    'repetitions': repetitions,
-    'restBetweenSeconds': restBetweenSeconds,
-    'restAfterSeconds': restAfterSeconds,
-  };
+        'id': id,
+        'name': name,
+        'sets': sets,
+        'repetitions': repetitions,
+        'restBetweenSeconds': restBetweenSeconds,
+        'restAfterSeconds': restAfterSeconds,
+      };
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
     return Exercise(
@@ -62,9 +62,9 @@ class WorkoutData {
     Map<int, List<Exercise>>? schedule,
     Map<String, List<String>>? completions,
     DateTime? updatedAt,
-  }) : schedule = schedule ?? <int, List<Exercise>>{},
-       completions = completions ?? <String, List<String>>{},
-       updatedAt = updatedAt ?? DateTime.now().toUtc();
+  })  : schedule = schedule ?? <int, List<Exercise>>{},
+        completions = completions ?? <String, List<String>>{},
+        updatedAt = updatedAt ?? DateTime.now().toUtc();
 
   final String userId;
   String displayName;
@@ -94,16 +94,17 @@ class WorkoutData {
   }
 
   Map<String, dynamic> toJson() => {
-    'schemaVersion': 1,
-    'userId': userId,
-    'displayName': displayName,
-    'updatedAt': updatedAt.toIso8601String(),
-    'schedule': {
-      for (final entry in schedule.entries)
-        entry.key.toString(): entry.value.map((item) => item.toJson()).toList(),
-    },
-    'completions': completions,
-  };
+        'schemaVersion': 1,
+        'userId': userId,
+        'displayName': displayName,
+        'updatedAt': updatedAt.toIso8601String(),
+        'schedule': {
+          for (final entry in schedule.entries)
+            entry.key.toString():
+                entry.value.map((item) => item.toJson()).toList(),
+        },
+        'completions': completions,
+      };
 
   String toPrettyJson() => const JsonEncoder.withIndent('  ').convert(toJson());
 
@@ -113,8 +114,7 @@ class WorkoutData {
     return WorkoutData(
       userId: json['userId'] as String,
       displayName: json['displayName'] as String? ?? json['userId'] as String,
-      updatedAt:
-          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.now(),
       schedule: {
         for (final entry in rawSchedule.entries)

@@ -224,11 +224,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final matchingUsers = controller.users.where(
       (user) => user.userId == (selectedUserId ?? currentUser.userId),
     );
-    final selectedUser = matchingUsers.isEmpty
-        ? currentUser
-        : matchingUsers.first;
-    final range =
-        statisticsRange ??
+    final selectedUser =
+        matchingUsers.isEmpty ? currentUser : matchingUsers.first;
+    final range = statisticsRange ??
         DateTimeRange(
           start: DateTime.now().subtract(const Duration(days: 30)),
           end: DateTime.now(),
@@ -253,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(
                     width: 230,
                     child: DropdownButtonFormField<String>(
-                      value: selectedUser.userId,
+                      initialValue: selectedUser.userId,
                       decoration: const InputDecoration(
                         labelText: 'Участник',
                         prefixIcon: Icon(Icons.people_outline),
@@ -443,11 +441,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _progressChart(WorkoutData user, DateTimeRange range) {
     final days = <DateTime>[];
-    for (
-      var date = DateTime(range.start.year, range.start.month, range.start.day);
-      !date.isAfter(range.end);
-      date = date.add(const Duration(days: 1))
-    ) {
+    for (var date =
+            DateTime(range.start.year, range.start.month, range.start.day);
+        !date.isAfter(range.end);
+        date = date.add(const Duration(days: 1))) {
       days.add(date);
     }
     return Row(
@@ -463,8 +460,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   height: 20 + (_completionForDate(user, date) * 22),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary
-                        .withOpacity(.75),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: .75),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -487,10 +486,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final index = existing == null
         ? -1
         : exercises.indexWhere((item) => item.id == existing.id);
-    if (index == -1)
+    if (index == -1) {
       exercises.add(result);
-    else
+    } else {
       exercises[index] = result;
+    }
     controller.updateSchedule(selectedWeekday, exercises);
   }
 
@@ -532,28 +532,28 @@ class _HomeScreenState extends State<HomeScreen> {
       lastDate: DateTime.now(),
       initialDateRange: statisticsRange,
     );
-    if (picked != null) setState(() => statisticsRange = picked);
+    if (picked != null) {
+      setState(() => statisticsRange = picked);
+    }
   }
 
   int _completionCount(WorkoutData user, DateTimeRange range) {
     var count = 0;
-    for (
-      var date = range.start;
-      !date.isAfter(range.end);
-      date = date.add(const Duration(days: 1))
-    )
+    for (var date = range.start;
+        !date.isAfter(range.end);
+        date = date.add(const Duration(days: 1))) {
       count += _completionForDate(user, date);
+    }
     return count;
   }
 
   int _scheduledCount(WorkoutData user, DateTimeRange range) {
     var count = 0;
-    for (
-      var date = range.start;
-      !date.isAfter(range.end);
-      date = date.add(const Duration(days: 1))
-    )
+    for (var date = range.start;
+        !date.isAfter(range.end);
+        date = date.add(const Duration(days: 1))) {
       count += user.exercisesForDay(date.weekday).length;
+    }
     return count;
   }
 
@@ -562,17 +562,17 @@ class _HomeScreenState extends State<HomeScreen> {
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   String _duration(int seconds) =>
-      seconds < 60 ? '${seconds}с' : '${seconds ~/ 60}м ${seconds % 60}с';
+      seconds < 60 ? '$secondsс' : '${seconds ~/ 60}м ${seconds % 60}с';
   String _weekdayName(int day) => const [
-    '',
-    'Понедельник',
-    'Вторник',
-    'Среда',
-    'Четверг',
-    'Пятница',
-    'Суббота',
-    'Воскресенье',
-  ][day];
+        '',
+        'Понедельник',
+        'Вторник',
+        'Среда',
+        'Четверг',
+        'Пятница',
+        'Суббота',
+        'Воскресенье',
+      ][day];
   String _weekdayShort(int day) =>
       const ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][day];
 }
@@ -606,8 +606,9 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
 
   @override
   void dispose() {
-    for (final controller in [name, sets, repetitions, between, after])
+    for (final controller in [name, sets, repetitions, between, after]) {
       controller.dispose();
+    }
     super.dispose();
   }
 
@@ -676,8 +677,9 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
       int.tryParse(after.text),
     ];
     if (name.text.trim().isEmpty ||
-        parsed.any((item) => item == null || item < 0))
+        parsed.any((item) => item == null || item < 0)) {
       return;
+    }
     Navigator.pop(
       context,
       Exercise(

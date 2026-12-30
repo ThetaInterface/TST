@@ -52,11 +52,14 @@ class GitSyncService {
     if (!await Directory(path.join(directory.path, '.git')).exists()) {
       if (await directory.exists()) await directory.delete(recursive: true);
       await directory.parent.create(recursive: true);
-      final result = await Process.run('git', [
-        'clone',
-        repositoryUrl,
-        directory.path,
-      ], runInShell: Platform.isWindows);
+      final result = await Process.run(
+          'git',
+          [
+            'clone',
+            repositoryUrl,
+            directory.path,
+          ],
+          runInShell: Platform.isWindows);
       if (result.exitCode != 0) {
         final output = '${result.stdout}\n${result.stderr}'.trim();
         throw SyncException(

@@ -8,8 +8,8 @@ import 'services/settings_service.dart';
 
 class AppController extends ChangeNotifier {
   AppController({SettingsService? settingsService, GitSyncService? syncService})
-    : _settingsService = settingsService ?? SettingsService(),
-      _syncService = syncService ?? GitSyncService();
+      : _settingsService = settingsService ?? SettingsService(),
+        _syncService = syncService ?? GitSyncService();
 
   final SettingsService _settingsService;
   final GitSyncService _syncService;
@@ -41,8 +41,9 @@ class AppController extends ChangeNotifier {
       userId: userId,
       displayName: displayName,
     );
-    if (!nextSettings.isComplete)
+    if (!nextSettings.isComplete) {
       throw const SyncException('Заполните все поля.');
+    }
     settings = nextSettings;
     await _settingsService.save(nextSettings);
     currentUser = WorkoutData(
@@ -77,8 +78,7 @@ class AppController extends ChangeNotifier {
         (item) => item.userId == appSettings.userId,
       );
       final matching = matchingUsers.isEmpty ? null : matchingUsers.first;
-      currentUser =
-          matching ??
+      currentUser = matching ??
           WorkoutData(
             userId: appSettings.userId,
             displayName: appSettings.displayName,
