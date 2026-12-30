@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../app_controller.dart';
 import '../models/workout_models.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.controller, super.key});
@@ -28,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _buildToday(context),
       _buildSchedule(context),
       _buildStatistics(context),
+      SettingsScreen(controller: controller),
     ];
     final appSettings = controller.settings!;
     return Scaffold(
@@ -86,6 +88,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.insights_outlined),
                 selectedIcon: Icon(Icons.insights),
                 label: Text('Статистика'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings),
+                label: Text('Настройки'),
               ),
             ],
           ),
@@ -234,6 +241,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final completed = _completionCount(selectedUser, range);
     final total = _scheduledCount(selectedUser, range);
     final rate = total == 0 ? 0.0 : completed / total;
+    final activeDays = _activeDays(selectedUser, range);
+    final streak = _currentStreak(selectedUser, range);
+    final volume = _trainingVolume(selectedUser, range);
     return _page(
       title: 'Статистика',
       subtitle: 'Сравнивайте прогресс участников за любой период',
@@ -282,31 +292,35 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                child: _metricCard(
-                  'Выполнено',
-                  '$completed',
-                  Icons.check_circle_outline,
-                  Colors.green,
-                ),
-              ),
+                  child: _metricCard('Выполнено', '$completed',
+                      Icons.check_circle_outline, Colors.green)),
               const SizedBox(width: 14),
               Expanded(
-                child: _metricCard(
-                  'Запланировано',
-                  '$total',
-                  Icons.event_note,
-                  Colors.blue,
-                ),
-              ),
+                  child: _metricCard('Запланировано', '$total',
+                      Icons.event_note, Colors.blue)),
               const SizedBox(width: 14),
               Expanded(
-                child: _metricCard(
-                  'Эффективность',
-                  '${(rate * 100).round()}%',
-                  Icons.trending_up,
-                  Colors.orange,
-                ),
-              ),
+                  child: _metricCard(
+                      'Эффективность',
+                      '${(rate * 100).round()}%',
+                      Icons.trending_up,
+                      Colors.orange)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                  child: _metricCard('Активные дни', '$activeDays',
+                      Icons.calendar_today_outlined, Colors.teal)),
+              const SizedBox(width: 14),
+              Expanded(
+                  child: _metricCard('Текущая серия', '$streak дн.',
+                      Icons.local_fire_department_outlined, Colors.red)),
+              const SizedBox(width: 14),
+              Expanded(
+                  child: _metricCard('Объём', '$volume повторений',
+                      Icons.fitness_center, Colors.purple)),
             ],
           ),
           const SizedBox(height: 18),
@@ -559,6 +573,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _completionForDate(WorkoutData user, DateTime date) =>
       user.completions[_dateKey(date)]?.length ?? 0;
+
+  int _activeDays(WorkoutData user, DateTimeRange range) {
+    var days = 0;
+    for (var date = range.start;
+        !date.isAfter(range.end);
+        date = date.add(const Duration(days: 1))) {
+      if (_completionForDate(user, date) > 0) days++;
+    }
+    return days;
+  }
+
+  int _currentStreak(WorkoutData user, DateTimeRange range) {
+    var streak = 0;
+    for (var date = range.end;
+        !date.isBefore(range.start);
+        date = date.subtract(const Duration(days: 1))) {
+      if (_completionForDate(user, date) == 0) break;
+      streak++;
+    }
+    return streak;
+  }
+
+  int _trainingVolume(WorkoutData user, DateTimeRange range) {
+    var volume = 0;
+    for (var date = range.start;
+        !date.isAfter(range.end);
+        date = date.add(const Duration(days: 1))) {
+      final completedIds = user.completions[_dateKey(date)] ?? const <String>[];
+      for (final exercise in user.exercisesForDay(date.weekday)) {
+        if (completedIds.contains(exercise.id)) {
+          volume += exercise.sets * exercise.repetitions;
+        }
+      }
+    }
+    return volume;
+  }
+
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   String _duration(int seconds) =>

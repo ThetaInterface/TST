@@ -67,25 +67,33 @@ class _WorkoutAppState extends State<WorkoutApp>
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'TST — статистика тренировок',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF496A5A)),
-        scaffoldBackgroundColor: const Color(0xFFF7F8F5),
-        inputDecorationTheme: const InputDecorationTheme(
-          border: OutlineInputBorder(),
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => MaterialApp(
+        title: 'TST — статистика тренировок',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF496A5A)),
+          scaffoldBackgroundColor: const Color(0xFFF7F8F5),
+          inputDecorationTheme: const InputDecorationTheme(
+            border: OutlineInputBorder(),
+          ),
         ),
-      ),
-      home: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          if (!controller.isConfigured) {
-            return SetupScreen(controller: controller);
-          }
-          return HomeScreen(controller: controller);
-        },
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF8FB5A0),
+            brightness: Brightness.dark,
+          ),
+          inputDecorationTheme: const InputDecorationTheme(
+            border: OutlineInputBorder(),
+          ),
+        ),
+        themeMode: controller.themeMode,
+        home: controller.isConfigured
+            ? HomeScreen(controller: controller)
+            : SetupScreen(controller: controller),
       ),
     );
   }

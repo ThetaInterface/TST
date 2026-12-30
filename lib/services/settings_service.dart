@@ -5,22 +5,44 @@ class AppSettings {
     required this.repositoryUrl,
     required this.userId,
     required this.displayName,
+    this.themeMode = 'system',
+    this.dataDeleted = false,
   });
 
   final String repositoryUrl;
   final String userId;
   final String displayName;
+  final String themeMode;
+  final bool dataDeleted;
 
   bool get isComplete =>
       repositoryUrl.trim().isNotEmpty &&
       userId.trim().isNotEmpty &&
       displayName.trim().isNotEmpty;
+
+  AppSettings copyWith({
+    String? repositoryUrl,
+    String? userId,
+    String? displayName,
+    String? themeMode,
+    bool? dataDeleted,
+  }) {
+    return AppSettings(
+      repositoryUrl: repositoryUrl ?? this.repositoryUrl,
+      userId: userId ?? this.userId,
+      displayName: displayName ?? this.displayName,
+      themeMode: themeMode ?? this.themeMode,
+      dataDeleted: dataDeleted ?? this.dataDeleted,
+    );
+  }
 }
 
 class SettingsService {
   static const _repositoryUrlKey = 'repositoryUrl';
   static const _userIdKey = 'userId';
   static const _displayNameKey = 'displayName';
+  static const _themeModeKey = 'themeMode';
+  static const _dataDeletedKey = 'dataDeleted';
 
   Future<AppSettings> read() async {
     final preferences = await SharedPreferences.getInstance();
@@ -28,6 +50,8 @@ class SettingsService {
       repositoryUrl: preferences.getString(_repositoryUrlKey) ?? '',
       userId: preferences.getString(_userIdKey) ?? '',
       displayName: preferences.getString(_displayNameKey) ?? '',
+      themeMode: preferences.getString(_themeModeKey) ?? 'system',
+      dataDeleted: preferences.getBool(_dataDeletedKey) ?? false,
     );
   }
 
@@ -39,5 +63,7 @@ class SettingsService {
     );
     await preferences.setString(_userIdKey, settings.userId.trim());
     await preferences.setString(_displayNameKey, settings.displayName.trim());
+    await preferences.setString(_themeModeKey, settings.themeMode);
+    await preferences.setBool(_dataDeletedKey, settings.dataDeleted);
   }
 }

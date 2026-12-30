@@ -19,7 +19,6 @@ class GitSyncService {
   Directory? _repositoryDirectory;
 
   Future<Directory> _getRepositoryDirectory(String repositoryUrl) async {
-    if (_repositoryDirectory != null) return _repositoryDirectory!;
     final supportDirectory = await getApplicationSupportDirectory();
     var hash = 7;
     for (final codeUnit in repositoryUrl.codeUnits) {
@@ -134,6 +133,22 @@ class GitSyncService {
       '-m',
       'Update workout data for ${data.displayName}',
     ], directory);
+    await _runGit(['push', '--set-upstream', 'origin', 'HEAD'], directory);
+  }
+
+  Future<void> deleteUser(String repositoryUrl, String userId) async {
+    final directory = await prepareRepository(repositoryUrl);
+    final fileName = '${_safeFileName(userId)}.json';
+    final file = File(path.join(directory.path, fileName));
+    if (!await file.exists()) return;
+
+    await _runGit(['config', 'user.name', 'TST Workout App'], directory);
+    await _runGit(
+        ['config', 'user.email', '${_safeFileName(userId)}@tst.local'],
+        directory);
+    await _runGit(['rm', '--', fileName], directory);
+    await _runGit(
+        ['commit', '-m', 'Delete workout data for $userId'], directory);
     await _runGit(['push', '--set-upstream', 'origin', 'HEAD'], directory);
   }
 
