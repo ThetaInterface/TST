@@ -33,4 +33,4 @@ The application reads JSON files from the repository root containing the `userId
 
 ## Empty repository setup
 
-GitHub must accept at least one initial commit before the application can clone the repository and create participant files. After that, the application handles creating, committing, and pushing each user's JSON file automatically.
+An empty GitHub repository is supported as long as it already exists and the user has SSH write access. On the first save, the application creates the current user's JSON file, makes the initial commit, and pushes it automatically. After that, it handles creating, committing, and pushing each participant's JSON file.
