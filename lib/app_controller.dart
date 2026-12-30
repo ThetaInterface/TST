@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'l10n/app_localizations.dart';
 import 'models/workout_models.dart';
 import 'services/git_sync_service.dart';
 import 'services/settings_service.dart';
@@ -19,6 +20,8 @@ class AppController extends ChangeNotifier {
   bool isLoading = false;
   bool isSaving = false;
   String? errorMessage;
+  String? errorLocalizationKey;
+  Object? errorDetails;
   DateTime? lastSyncedAt;
   Future<void>? _activeSync;
   Future<void> _saveQueue = Future<void>.value();
@@ -34,6 +37,21 @@ class AppController extends ChangeNotifier {
         return ThemeMode.dark;
       default:
         return ThemeMode.system;
+    }
+  }
+
+  Locale? get locale {
+    switch (settings?.localeCode) {
+      case 'ru':
+        return const Locale('ru');
+      case 'en':
+        return const Locale('en');
+      case 'ja':
+        return const Locale('ja');
+      case 'ko':
+        return const Locale('ko');
+      default:
+        return null;
     }
   }
 
@@ -55,7 +73,10 @@ class AppController extends ChangeNotifier {
       displayName: displayName,
     );
     if (!nextSettings.isComplete) {
-      throw const SyncException('Заполните все поля.');
+      throw const SyncException(
+        'Please fill in all fields.',
+        code: SyncErrorCode.fillAllFields,
+      );
     }
     settings = nextSettings;
     _userDataDeleted = false;
@@ -71,12 +92,16 @@ class AppController extends ChangeNotifier {
     required String repositoryUrl,
     required String displayName,
     required String themeMode,
+    required String localeCode,
   }) async {
     final current = settings;
     if (current == null ||
         repositoryUrl.trim().isEmpty ||
         displayName.trim().isEmpty) {
-      throw const SyncException('Заполните URL репозитория и имя.');
+      throw const SyncException(
+        'Please fill in the repository URL and display name.',
+        code: SyncErrorCode.fillRepositoryAndName,
+      );
     }
     final repositoryChanged =
         current.repositoryUrl.trim() != repositoryUrl.trim();
@@ -84,6 +109,7 @@ class AppController extends ChangeNotifier {
       repositoryUrl: repositoryUrl,
       displayName: displayName,
       themeMode: themeMode,
+      localeCode: localeCode,
       dataDeleted: repositoryChanged ? false : current.dataDeleted,
     );
     _userDataDeleted = repositoryChanged ? false : _userDataDeleted;
@@ -112,7 +138,7 @@ class AppController extends ChangeNotifier {
     final appSettings = settings;
     if (appSettings == null || !appSettings.isComplete) return;
     isLoading = true;
-    errorMessage = null;
+    _clearError();
     notifyListeners();
     try {
       final loadedUsers = await _syncService.loadUsers(
@@ -152,7 +178,7 @@ class AppController extends ChangeNotifier {
     final data = currentUser;
     if (appSettings == null || data == null || _userDataDeleted) return;
     isSaving = true;
-    errorMessage = null;
+    _clearError();
     notifyListeners();
     try {
       await _syncService.saveUser(appSettings.repositoryUrl, data);
@@ -178,7 +204,7 @@ class AppController extends ChangeNotifier {
     if (appSettings == null || data == null) return;
     _saveQueue = _saveQueue.then((_) async {
       isSaving = true;
-      errorMessage = null;
+      _clearError();
       notifyListeners();
       try {
         await _syncService.deleteUser(appSettings.repositoryUrl, data.userId);
@@ -228,8 +254,85 @@ class AppController extends ChangeNotifier {
     unawaited(_settingsService.save(settings!));
   }
 
+  void _clearError() {
+    errorMessage = null;
+    errorLocalizationKey = null;
+    errorDetails = null;
+  }
+
   String _formatError(Object error) {
-    if (error is SyncException) return error.message;
-    return 'Не удалось синхронизировать данные: $error';
+    if (error is SyncException) {
+      switch (error.code) {
+        case SyncErrorCode.gitCommand:
+          errorLocalizationKey = error.message == 'Git command failed.'
+              ? 'gitCommandFailed'
+              : null;
+          errorDetails = error.message;
+          return error.message;
+        case SyncErrorCode.clone:
+          errorLocalizationKey = 'repositoryCloneFailed';
+          errorDetails = error.message;
+          return error.message;
+        case SyncErrorCode.invalidUserId:
+          errorLocalizationKey = 'invalidUserId';
+          errorDetails = error.message;
+          return error.message;
+        case SyncErrorCode.fillAllFields:
+          errorLocalizationKey = 'fillAllFields';
+          errorDetails = error.message;
+          return error.message;
+        case SyncErrorCode.fillRepositoryAndName:
+          errorLocalizationKey = 'fillRepositoryAndName';
+          errorDetails = error.message;
+          return error.message;
+        case null:
+          errorLocalizationKey = null;
+          errorDetails = null;
+          return error.message;
+      }
+    }
+    errorLocalizationKey = 'syncFailed';
+    errorDetails = error;
+    return 'Failed to sync data: $error';
+  }
+
+  String localizedError(AppLocalizations l10n) {
+    switch (errorLocalizationKey) {
+      case 'gitCommandFailed':
+        return l10n.gitCommandFailed;
+      case 'repositoryCloneFailed':
+        return l10n.repositoryCloneFailed;
+      case 'invalidUserId':
+        return l10n.invalidUserId;
+      case 'fillAllFields':
+        return l10n.fillAllFields;
+      case 'fillRepositoryAndName':
+        return l10n.fillRepositoryAndName;
+      case 'syncFailed':
+        return l10n.syncFailed('${errorDetails ?? ''}');
+      default:
+        return errorMessage ?? '';
+    }
+  }
+
+  String localizeException(SyncException error, AppLocalizations l10n) {
+    switch (error.code) {
+      case SyncErrorCode.gitCommand:
+        return error.message == 'Git command failed.'
+            ? l10n.gitCommandFailed
+            : error.message;
+      case SyncErrorCode.clone:
+        return error.message == 'Failed to clone repository.'
+            ? l10n.repositoryCloneFailed
+            : error.message;
+      case SyncErrorCode.invalidUserId:
+        return l10n.invalidUserId;
+      case SyncErrorCode.fillAllFields:
+        return l10n.fillAllFields;
+      case SyncErrorCode.fillRepositoryAndName:
+        return l10n.fillRepositoryAndName;
+      case null:
+        return error.message;
+    }
   }
 }

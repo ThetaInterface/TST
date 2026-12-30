@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../services/git_sync_service.dart';
 
 class SetupScreen extends StatefulWidget {
@@ -30,10 +31,11 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   Future<void> _connect() async {
+    final l10n = AppLocalizations.of(context)!;
     if (repositoryController.text.trim().isEmpty ||
         userIdController.text.trim().isEmpty ||
         nameController.text.trim().isEmpty) {
-      setState(() => error = 'Заполните все поля.');
+      setState(() => error = l10n.fillAllFields);
       return;
     }
     setState(() {
@@ -47,7 +49,11 @@ class _SetupScreenState extends State<SetupScreen> {
         displayName: nameController.text,
       );
     } on SyncException catch (exception) {
-      setState(() => error = exception.message);
+      if (mounted) {
+        setState(
+          () => error = widget.controller.localizeException(exception, l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => isConnecting = false);
     }
@@ -55,78 +61,81 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(40),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.fitness_center, size: 44, color: colors.primary),
-                  const SizedBox(height: 22),
-                  Text(
-                    'Добро пожаловать в TST',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Подключите общий GitHub-репозиторий. Убедитесь, что SSH-ключ уже добавлен в GitHub.',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 28),
-                  TextField(
-                    controller: repositoryController,
-                    decoration: const InputDecoration(
-                      labelText: 'SSH URL репозитория',
-                      hintText: 'git@github.com:organization/repository.git',
-                      prefixIcon: Icon(Icons.cloud_outlined),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.fitness_center, size: 44, color: colors.primary),
+                    const SizedBox(height: 22),
+                    Text(
+                      l10n.welcomeTitle,
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: userIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'Уникальный ID пользователя',
-                      hintText: 'например, alex_01',
-                      prefixIcon: Icon(Icons.alternate_email),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.welcomeSubtitle,
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Отображаемое имя',
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: 16),
-                    Text(error!, style: TextStyle(color: colors.error)),
-                  ],
-                  const SizedBox(height: 26),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: isConnecting ? null : _connect,
-                      icon: isConnecting
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.link),
-                      label: Text(
-                        isConnecting
-                            ? 'Подключение...'
-                            : 'Подключить репозиторий',
+                    const SizedBox(height: 28),
+                    TextField(
+                      controller: repositoryController,
+                      decoration: InputDecoration(
+                        labelText: l10n.repositoryUrlLabel,
+                        hintText: l10n.repositoryUrlHint,
+                        prefixIcon: const Icon(Icons.cloud_outlined),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: userIdController,
+                      decoration: InputDecoration(
+                        labelText: l10n.userIdLabel,
+                        hintText: l10n.userIdHint,
+                        prefixIcon: const Icon(Icons.alternate_email),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        labelText: l10n.displayNameLabel,
+                        prefixIcon: const Icon(Icons.person_outline),
+                      ),
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: 16),
+                      Text(error!, style: TextStyle(color: colors.error)),
+                    ],
+                    const SizedBox(height: 26),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: isConnecting ? null : _connect,
+                        icon: isConnecting
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.link),
+                        label: Text(
+                          isConnecting ? l10n.connecting : l10n.connect,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

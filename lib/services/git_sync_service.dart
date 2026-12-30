@@ -6,10 +6,19 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/workout_models.dart';
 
+enum SyncErrorCode {
+  gitCommand,
+  clone,
+  invalidUserId,
+  fillAllFields,
+  fillRepositoryAndName,
+}
+
 class SyncException implements Exception {
-  const SyncException(this.message);
+  const SyncException(this.message, {this.code});
 
   final String message;
+  final SyncErrorCode? code;
 
   @override
   String toString() => message;
@@ -40,7 +49,8 @@ class GitSyncService {
     if (result.exitCode != 0) {
       final output = '${result.stdout}\n${result.stderr}'.trim();
       throw SyncException(
-        output.isEmpty ? 'Команда git завершилась с ошибкой.' : output,
+        output.isEmpty ? 'Git command failed.' : output,
+        code: SyncErrorCode.gitCommand,
       );
     }
   }
@@ -62,7 +72,8 @@ class GitSyncService {
       if (result.exitCode != 0) {
         final output = '${result.stdout}\n${result.stderr}'.trim();
         throw SyncException(
-          output.isEmpty ? 'Не удалось клонировать репозиторий.' : output,
+          output.isEmpty ? 'Failed to clone repository.' : output,
+          code: SyncErrorCode.clone,
         );
       }
     } else {
@@ -156,7 +167,8 @@ class GitSyncService {
     final sanitized = value.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     if (sanitized.isEmpty || sanitized == '.' || sanitized == '..') {
       throw const SyncException(
-        'Идентификатор пользователя должен содержать буквы или цифры.',
+        'User ID must contain letters or digits.',
+        code: SyncErrorCode.invalidUserId,
       );
     }
     return sanitized;

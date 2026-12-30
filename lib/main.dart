@@ -3,18 +3,19 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
 import 'screens/setup_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('ru');
+  await initializeDateFormatting();
   await windowManager.ensureInitialized();
   const windowOptions = WindowOptions(
     size: Size(1180, 780),
     minimumSize: Size(780, 600),
     center: true,
-    title: 'TST — статистика тренировок',
+    title: 'TST',
   );
   await windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.show();
@@ -70,8 +71,11 @@ class _WorkoutAppState extends State<WorkoutApp>
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) => MaterialApp(
-        title: 'TST — статистика тренировок',
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: controller.locale,
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF496A5A)),

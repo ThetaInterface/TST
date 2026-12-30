@@ -10,7 +10,8 @@ A Flutter desktop application for planning workouts and storing workout statisti
 - viewing your own statistics and the statistics of other participants in the shared repository;
 - statistics for a selected date range;
 - additional metrics including active days, current streak, training volume, and completion rate;
-- settings for the repository URL, display name, and light/dark/system theme;
+- settings for the repository URL, display name, theme, and application language;
+- localization for Russian, English, Japanese, and Korean;
 - deleting only the current user's data from the shared repository with confirmation;
 - loading data when the application starts and uploading changes after edits or before the application closes;
 - a separate `<userId>.json` file for every participant.

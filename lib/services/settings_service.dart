@@ -6,6 +6,7 @@ class AppSettings {
     required this.userId,
     required this.displayName,
     this.themeMode = 'system',
+    this.localeCode = 'system',
     this.dataDeleted = false,
   });
 
@@ -13,6 +14,7 @@ class AppSettings {
   final String userId;
   final String displayName;
   final String themeMode;
+  final String localeCode;
   final bool dataDeleted;
 
   bool get isComplete =>
@@ -25,6 +27,7 @@ class AppSettings {
     String? userId,
     String? displayName,
     String? themeMode,
+    String? localeCode,
     bool? dataDeleted,
   }) {
     return AppSettings(
@@ -32,6 +35,7 @@ class AppSettings {
       userId: userId ?? this.userId,
       displayName: displayName ?? this.displayName,
       themeMode: themeMode ?? this.themeMode,
+      localeCode: localeCode ?? this.localeCode,
       dataDeleted: dataDeleted ?? this.dataDeleted,
     );
   }
@@ -42,6 +46,7 @@ class SettingsService {
   static const _userIdKey = 'userId';
   static const _displayNameKey = 'displayName';
   static const _themeModeKey = 'themeMode';
+  static const _localeCodeKey = 'localeCode';
   static const _dataDeletedKey = 'dataDeleted';
 
   Future<AppSettings> read() async {
@@ -51,6 +56,7 @@ class SettingsService {
       userId: preferences.getString(_userIdKey) ?? '',
       displayName: preferences.getString(_displayNameKey) ?? '',
       themeMode: preferences.getString(_themeModeKey) ?? 'system',
+      localeCode: preferences.getString(_localeCodeKey) ?? 'system',
       dataDeleted: preferences.getBool(_dataDeletedKey) ?? false,
     );
   }
@@ -64,6 +70,7 @@ class SettingsService {
     await preferences.setString(_userIdKey, settings.userId.trim());
     await preferences.setString(_displayNameKey, settings.displayName.trim());
     await preferences.setString(_themeModeKey, settings.themeMode);
+    await preferences.setString(_localeCodeKey, settings.localeCode);
     await preferences.setBool(_dataDeletedKey, settings.dataDeleted);
   }
 }

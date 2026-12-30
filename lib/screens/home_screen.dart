@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../app_controller.dart';
+import '../l10n/app_localizations.dart';
 import '../models/workout_models.dart';
 import 'settings_screen.dart';
 
@@ -25,16 +26,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final screens = [
-      _buildToday(context),
-      _buildSchedule(context),
-      _buildStatistics(context),
+      _buildToday(context, l10n),
+      _buildSchedule(context, l10n),
+      _buildStatistics(context, l10n),
       SettingsScreen(controller: controller),
     ];
     final appSettings = controller.settings!;
+    final destinations = [
+      _NavDestination(
+        icon: Icons.today_outlined,
+        selectedIcon: Icons.today,
+        label: l10n.navToday,
+      ),
+      _NavDestination(
+        icon: Icons.calendar_month_outlined,
+        selectedIcon: Icons.calendar_month,
+        label: l10n.navSchedule,
+      ),
+      _NavDestination(
+        icon: Icons.insights_outlined,
+        selectedIcon: Icons.insights,
+        label: l10n.navStatistics,
+      ),
+      _NavDestination(
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+        label: l10n.navSettings,
+      ),
+    ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TST / статистика тренировок'),
         actions: [
           if (controller.isLoading || controller.isSaving)
             const Padding(
@@ -49,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             IconButton(
               onPressed: controller.sync,
-              tooltip: 'Синхронизировать',
+              tooltip: l10n.sync,
               icon: const Icon(Icons.sync),
             ),
           Padding(
@@ -60,43 +83,28 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Row(
         children: [
-          NavigationRail(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) =>
-                setState(() => selectedIndex = index),
-            labelType: NavigationRailLabelType.all,
-            leading: Padding(
-              padding: const EdgeInsets.only(bottom: 26),
-              child: Icon(
-                Icons.track_changes,
-                color: Theme.of(context).colorScheme.primary,
-                size: 32,
+          Container(
+            width: 104,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              border: Border(
+                right: BorderSide(color: Theme.of(context).dividerColor),
               ),
             ),
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.today_outlined),
-                selectedIcon: Icon(Icons.today),
-                label: Text('Сегодня'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.calendar_month_outlined),
-                selectedIcon: Icon(Icons.calendar_month),
-                label: Text('План'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights),
-                label: Text('Статистика'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
-                label: Text('Настройки'),
-              ),
-            ],
+            child: Column(
+              children: [
+                const SizedBox(height: 26),
+                Icon(
+                  Icons.track_changes,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 32,
+                ),
+                const SizedBox(height: 22),
+                for (var index = 0; index < destinations.length; index++)
+                  _buildNavItem(context, index, destinations[index]),
+              ],
+            ),
           ),
-          const VerticalDivider(width: 1),
           Expanded(child: screens[selectedIndex]),
         ],
       ),
@@ -113,15 +121,75 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Theme.of(context).colorScheme.onErrorContainer,
                     ),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(controller.errorMessage!)),
+                    Expanded(child: Text(controller.localizedError(l10n))),
                     TextButton(
                       onPressed: controller.sync,
-                      child: const Text('Повторить'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _buildNavItem(
+    BuildContext context,
+    int index,
+    _NavDestination destination,
+  ) {
+    final selected = index == selectedIndex;
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => setState(() => selectedIndex = index),
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 56,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? colors.secondaryContainer
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      selected ? destination.selectedIcon : destination.icon,
+                      color: selected
+                          ? colors.onSecondaryContainer
+                          : colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  destination.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: selected
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
+                        fontWeight: selected ? FontWeight.w600 : null,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -142,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildToday(BuildContext context) {
+  Widget _buildToday(BuildContext context, AppLocalizations l10n) {
     final date = DateTime.now();
     final dateKey = _dateKey(date);
     final exercises = currentUser.exercisesForDay(date.weekday);
@@ -150,15 +218,17 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((exercise) => currentUser.isCompleted(dateKey, exercise.id))
         .length;
     return _page(
-      title: 'Сегодня, ${DateFormat('d MMMM', 'ru').format(date)}',
+      title: l10n.todayTitle(
+        DateFormat('d MMMM', l10n.localeName).format(date),
+      ),
       subtitle: exercises.isEmpty
-          ? 'На сегодня тренировок нет'
-          : '$completedCount из ${exercises.length} упражнений выполнено',
+          ? l10n.noWorkoutsToday
+          : l10n.completedExercises(completedCount, exercises.length),
       child: exercises.isEmpty
           ? _emptyCard(
               Icons.self_improvement,
-              'День восстановления',
-              'Добавьте упражнения в разделе «План».',
+              l10n.restDayTitle,
+              l10n.restDaySubtitle,
             )
           : Column(
               children: [
@@ -171,6 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ...exercises.map(
                   (exercise) => _exerciseCard(
                     exercise,
+                    l10n,
                     checked: currentUser.isCompleted(dateKey, exercise.id),
                     onChanged: (value) => controller.markCompleted(
                       dateKey,
@@ -184,32 +255,35 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSchedule(BuildContext context) {
+  Widget _buildSchedule(BuildContext context, AppLocalizations l10n) {
     final exercises = currentUser.exercisesForDay(selectedWeekday);
     return _page(
-      title: 'План тренировок',
-      subtitle: 'Настройте отдельную тренировку для каждого дня недели',
+      title: l10n.scheduleTitle,
+      subtitle: l10n.scheduleSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [for (var day = 1; day <= 7; day++) _dayChip(day)],
+            children: [
+              for (var day = 1; day <= 7; day++) _dayChip(day, l10n),
+            ],
           ),
           const SizedBox(height: 22),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  _weekdayName(selectedWeekday),
+                  _weekdayName(selectedWeekday, l10n),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
+              const SizedBox(width: 12),
               FilledButton.icon(
                 onPressed: () => _showExerciseEditor(),
                 icon: const Icon(Icons.add),
-                label: const Text('Добавить упражнение'),
+                label: Text(l10n.addExercise),
               ),
             ],
           ),
@@ -217,17 +291,19 @@ class _HomeScreenState extends State<HomeScreen> {
           if (exercises.isEmpty)
             _emptyCard(
               Icons.playlist_add,
-              'План пока пуст',
-              'Добавьте упражнение, чтобы оно появилось в расписании.',
+              l10n.scheduleEmptyTitle,
+              l10n.scheduleEmptySubtitle,
             )
           else
-            ...exercises.map((exercise) => _plannedExerciseCard(exercise)),
+            ...exercises.map(
+              (exercise) => _plannedExerciseCard(exercise, l10n),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildStatistics(BuildContext context) {
+  Widget _buildStatistics(BuildContext context, AppLocalizations l10n) {
     final matchingUsers = controller.users.where(
       (user) => user.userId == (selectedUserId ?? currentUser.userId),
     );
@@ -244,9 +320,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final activeDays = _activeDays(selectedUser, range);
     final streak = _currentStreak(selectedUser, range);
     final volume = _trainingVolume(selectedUser, range);
+    final dateFormat = DateFormat('dd.MM.yy', l10n.localeName);
     return _page(
-      title: 'Статистика',
-      subtitle: 'Сравнивайте прогресс участников за любой период',
+      title: l10n.statisticsTitle,
+      subtitle: l10n.statisticsSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -262,9 +339,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 230,
                     child: DropdownButtonFormField<String>(
                       initialValue: selectedUser.userId,
-                      decoration: const InputDecoration(
-                        labelText: 'Участник',
-                        prefixIcon: Icon(Icons.people_outline),
+                      decoration: InputDecoration(
+                        labelText: l10n.participantLabel,
+                        prefixIcon: const Icon(Icons.people_outline),
                       ),
                       items: [
                         for (final user in controller.users)
@@ -281,7 +358,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: _chooseDateRange,
                     icon: const Icon(Icons.date_range),
                     label: Text(
-                      '${DateFormat('dd.MM.yy').format(range.start)} — ${DateFormat('dd.MM.yy').format(range.end)}',
+                      l10n.dateRangeLabel(
+                        dateFormat.format(range.start),
+                        dateFormat.format(range.end),
+                      ),
                     ),
                   ),
                 ],
@@ -292,16 +372,16 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                  child: _metricCard('Выполнено', '$completed',
+                  child: _metricCard(l10n.completedMetric, '$completed',
                       Icons.check_circle_outline, Colors.green)),
               const SizedBox(width: 14),
               Expanded(
-                  child: _metricCard('Запланировано', '$total',
+                  child: _metricCard(l10n.scheduledMetric, '$total',
                       Icons.event_note, Colors.blue)),
               const SizedBox(width: 14),
               Expanded(
                   child: _metricCard(
-                      'Эффективность',
+                      l10n.efficiencyMetric,
                       '${(rate * 100).round()}%',
                       Icons.trending_up,
                       Colors.orange)),
@@ -311,16 +391,22 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: [
               Expanded(
-                  child: _metricCard('Активные дни', '$activeDays',
+                  child: _metricCard(l10n.activeDaysMetric, '$activeDays',
                       Icons.calendar_today_outlined, Colors.teal)),
               const SizedBox(width: 14),
               Expanded(
-                  child: _metricCard('Текущая серия', '$streak дн.',
-                      Icons.local_fire_department_outlined, Colors.red)),
+                  child: _metricCard(
+                      l10n.currentStreakMetric,
+                      l10n.streakValue(streak),
+                      Icons.local_fire_department_outlined,
+                      Colors.red)),
               const SizedBox(width: 14),
               Expanded(
-                  child: _metricCard('Объём', '$volume повторений',
-                      Icons.fitness_center, Colors.purple)),
+                  child: _metricCard(
+                      l10n.volumeMetric,
+                      l10n.volumeValue(volume),
+                      Icons.fitness_center,
+                      Colors.purple)),
             ],
           ),
           const SizedBox(height: 18),
@@ -331,7 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Динамика выполнения',
+                    l10n.progressTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 18),
@@ -348,17 +434,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _dayChip(int day) {
+  Widget _dayChip(int day, AppLocalizations l10n) {
     final selected = day == selectedWeekday;
     return ChoiceChip(
-      label: Text(_weekdayShort(day)),
+      label: Text(_weekdayShort(day, l10n)),
       selected: selected,
       onSelected: (_) => setState(() => selectedWeekday = day),
     );
   }
 
   Widget _exerciseCard(
-    Exercise exercise, {
+    Exercise exercise,
+    AppLocalizations l10n, {
     required bool checked,
     required ValueChanged<bool?> onChanged,
   }) {
@@ -372,26 +459,40 @@ class _HomeScreenState extends State<HomeScreen> {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${exercise.sets} подходов × ${exercise.repetitions} повторений  •  отдых ${_duration(exercise.restBetweenSeconds)} между подходами  •  ${_duration(exercise.restAfterSeconds)} после',
+          l10n.exerciseSummary(
+            exercise.sets,
+            exercise.repetitions,
+            _duration(exercise.restBetweenSeconds, l10n),
+            _duration(exercise.restAfterSeconds, l10n),
+          ),
         ),
-        secondary: CircleAvatar(child: Text('${exercise.sets}×')),
+        secondary: CircleAvatar(
+          child: Text(l10n.atSetsSummary(exercise.sets)),
+        ),
         controlAffinity: ListTileControlAffinity.trailing,
       ),
     );
   }
 
-  Widget _plannedExerciseCard(Exercise exercise) {
+  Widget _plannedExerciseCard(Exercise exercise, AppLocalizations l10n) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-        leading: CircleAvatar(child: Text('${exercise.sets}×')),
+        leading: CircleAvatar(
+          child: Text(l10n.atSetsSummary(exercise.sets)),
+        ),
         title: Text(
           exercise.name,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${exercise.sets} подходов × ${exercise.repetitions} повторений\nОтдых: ${_duration(exercise.restBetweenSeconds)} между подходами · ${_duration(exercise.restAfterSeconds)} после упражнения',
+          l10n.exerciseSummaryLine(
+            exercise.sets,
+            exercise.repetitions,
+            _duration(exercise.restBetweenSeconds, l10n),
+            _duration(exercise.restAfterSeconds, l10n),
+          ),
         ),
         isThreeLine: true,
         trailing: Wrap(
@@ -418,13 +519,15 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(icon, size: 34, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(subtitle),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(subtitle),
+                ],
+              ),
             ),
           ],
         ),
@@ -435,17 +538,28 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _metricCard(String title, String value, IconData icon, Color color) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 30),
+            Icon(icon, color: color, size: 28),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value, style: Theme.of(context).textTheme.headlineSmall),
-                Text(title),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -470,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Tooltip(
                 message:
-                    '${DateFormat('dd.MM').format(date)}: ${_completionForDate(user, date)}',
+                    '${DateFormat('dd.MM', Localizations.localeOf(context).toLanguageTag()).format(date)}: ${_completionForDate(user, date)}',
                 child: Container(
                   height: 20 + (_completionForDate(user, date) * 22),
                   decoration: BoxDecoration(
@@ -509,21 +623,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _removeExercise(Exercise exercise) async {
+    final l10n = AppLocalizations.of(context)!;
     final shouldRemove = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Удалить упражнение?'),
+        title: Text(l10n.deleteExerciseTitle),
         content: Text(
-          '«${exercise.name}» будет удалено из ${_weekdayName(selectedWeekday).toLowerCase()}.',
+          l10n.deleteExerciseMessage(
+            exercise.name,
+            _weekdayName(selectedWeekday, l10n).toLowerCase(),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -612,20 +730,41 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  String _duration(int seconds) =>
-      seconds < 60 ? '$secondsс' : '${seconds ~/ 60}м ${seconds % 60}с';
-  String _weekdayName(int day) => const [
+  String _duration(int seconds, AppLocalizations l10n) => seconds < 60
+      ? l10n.durationSeconds(seconds)
+      : l10n.durationMinutesSeconds(seconds ~/ 60, seconds % 60);
+  String _weekdayName(int day, AppLocalizations l10n) => [
         '',
-        'Понедельник',
-        'Вторник',
-        'Среда',
-        'Четверг',
-        'Пятница',
-        'Суббота',
-        'Воскресенье',
+        l10n.weekdayMonday,
+        l10n.weekdayTuesday,
+        l10n.weekdayWednesday,
+        l10n.weekdayThursday,
+        l10n.weekdayFriday,
+        l10n.weekdaySaturday,
+        l10n.weekdaySunday,
       ][day];
-  String _weekdayShort(int day) =>
-      const ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][day];
+  String _weekdayShort(int day, AppLocalizations l10n) => [
+        '',
+        l10n.weekdayMondayShort,
+        l10n.weekdayTuesdayShort,
+        l10n.weekdayWednesdayShort,
+        l10n.weekdayThursdayShort,
+        l10n.weekdayFridayShort,
+        l10n.weekdaySaturdayShort,
+        l10n.weekdaySundayShort,
+      ][day];
+}
+
+class _NavDestination {
+  const _NavDestination({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
 }
 
 class ExerciseDialog extends StatefulWidget {
@@ -665,9 +804,10 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       title: Text(
-        widget.existing == null ? 'Новое упражнение' : 'Изменить упражнение',
+        widget.existing == null ? l10n.newExercise : l10n.editExercise,
       ),
       content: SizedBox(
         width: 460,
@@ -678,25 +818,29 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
               TextField(
                 controller: name,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Название упражнения',
-                  prefixIcon: Icon(Icons.fitness_center),
+                decoration: InputDecoration(
+                  labelText: l10n.exerciseNameLabel,
+                  prefixIcon: const Icon(Icons.fitness_center),
                 ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _numberField(sets, 'Подходы')),
+                  Expanded(child: _numberField(sets, l10n.setsLabel)),
                   const SizedBox(width: 12),
-                  Expanded(child: _numberField(repetitions, 'Повторения')),
+                  Expanded(
+                    child: _numberField(repetitions, l10n.repetitionsLabel),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _numberField(between, 'Отдых между (сек.)')),
+                  Expanded(
+                    child: _numberField(between, l10n.restBetweenLabel),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _numberField(after, 'Отдых после (сек.)')),
+                  Expanded(child: _numberField(after, l10n.restAfterLabel)),
                 ],
               ),
             ],
@@ -706,9 +850,9 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Отмена'),
+          child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _save, child: const Text('Сохранить')),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
       ],
     );
   }

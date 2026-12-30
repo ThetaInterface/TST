@@ -1,0 +1,224 @@
+{
+  "@@locale": "en",
+  "appTitle": "TST — Workout Statistics",
+  "navToday": "Today",
+  "navSchedule": "Schedule",
+  "navStatistics": "Statistics",
+  "navSettings": "Settings",
+  "sync": "Sync",
+  "retry": "Retry",
+  "welcomeTitle": "Welcome to TST",
+  "welcomeSubtitle": "Connect a shared GitHub repository. Make sure your SSH key has already been added to GitHub.",
+  "repositoryUrlLabel": "Repository SSH URL",
+  "repositoryUrlHint": "git@github.com:organization/repository.git",
+  "userIdLabel": "Unique user ID",
+  "userIdHint": "e.g. alex_01",
+  "displayNameLabel": "Display name",
+  "connect": "Connect repository",
+  "connecting": "Connecting...",
+  "fillAllFields": "Please fill in all fields.",
+  "todayTitle": "Today, {date}",
+  "@todayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noWorkoutsToday": "No workouts scheduled for today",
+  "completedExercises": "{completed} of {total} exercises completed",
+  "@completedExercises": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restDayTitle": "Recovery day",
+  "restDaySubtitle": "Add exercises in the Schedule tab.",
+  "scheduleTitle": "Workout schedule",
+  "scheduleSubtitle": "Configure a separate workout for each day of the week",
+  "addExercise": "Add exercise",
+  "scheduleEmptyTitle": "Your schedule is empty",
+  "scheduleEmptySubtitle": "Add an exercise to make it appear in your schedule.",
+  "statisticsTitle": "Statistics",
+  "statisticsSubtitle": "Compare participants' progress for any period",
+  "participantLabel": "Participant",
+  "dateRangeLabel": "{start} — {end}",
+  "@dateRangeLabel": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "completedMetric": "Completed",
+  "scheduledMetric": "Scheduled",
+  "efficiencyMetric": "Completion rate",
+  "activeDaysMetric": "Active days",
+  "currentStreakMetric": "Current streak",
+  "streakValue": "{days} days",
+  "@streakValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "volumeMetric": "Volume",
+  "volumeValue": "{count} reps",
+  "@volumeValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressTitle": "Completion trend",
+  "noSchedule": "No exercises",
+  "exerciseSummary": "{sets} sets × {repetitions} reps  •  rest {between} between sets  •  {after} after",
+  "@exerciseSummary": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "repetitions": {
+        "type": "int"
+      },
+      "between": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseSummaryLine": "{sets} sets × {repetitions} reps\nRest: {between} between sets · {after} after exercise",
+  "@exerciseSummaryLine": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "repetitions": {
+        "type": "int"
+      },
+      "between": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteExerciseTitle": "Delete exercise?",
+  "deleteExerciseMessage": "“{name}” will be removed from {weekday}.",
+  "@deleteExerciseMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "newExercise": "New exercise",
+  "editExercise": "Edit exercise",
+  "exerciseNameLabel": "Exercise name",
+  "setsLabel": "Sets",
+  "repetitionsLabel": "Repetitions",
+  "restBetweenLabel": "Rest between (sec.)",
+  "restAfterLabel": "Rest after (sec.)",
+  "save": "Save",
+  "settingsTitle": "Settings",
+  "settingsSubtitle": "Connection and application preferences",
+  "profileAndRepository": "Profile and repository",
+  "userIdLabelShort": "User ID",
+  "userIdHintText": "User ID is used as the JSON file name and cannot be changed after profile creation.",
+  "appearanceAndSync": "Appearance and language",
+  "themeLabel": "Application theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageLabel": "Application language",
+  "languageSystem": "System",
+  "languageRussian": "Russian",
+  "languageEnglish": "English",
+  "languageJapanese": "Japanese",
+  "languageKorean": "Korean",
+  "settingsSaved": "Settings saved",
+  "deleteDataTitle": "Delete all your data?",
+  "deleteDataMessage": "Your JSON file will be removed from the shared repository together with your history, schedule, and completion marks. Other participants' data will not be affected.",
+  "deleteMyData": "Delete my data",
+  "dataDeleted": "Your data has been deleted from the repository",
+  "saveSettings": "Save settings",
+  "deleteWarning": "Deletion is irreversible: the app removes only the current user's {userId}.json file and never deletes other users' files.",
+  "@deleteWarning": {
+    "placeholders": {
+      "userId": {
+        "type": "String"
+      }
+    }
+  },
+  "fillRepositoryAndName": "Please fill in the repository URL and display name.",
+  "syncFailed": "Failed to sync data: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidUserId": "The user ID must contain at least one letter or digit.",
+  "gitCommandFailed": "The git command failed.",
+  "repositoryCloneFailed": "Failed to clone the repository.",
+  "weekdayMonday": "Monday",
+  "weekdayTuesday": "Tuesday",
+  "weekdayWednesday": "Wednesday",
+  "weekdayThursday": "Thursday",
+  "weekdayFriday": "Friday",
+  "weekdaySaturday": "Saturday",
+  "weekdaySunday": "Sunday",
+  "weekdayMondayShort": "Mon",
+  "weekdayTuesdayShort": "Tue",
+  "weekdayWednesdayShort": "Wed",
+  "weekdayThursdayShort": "Thu",
+  "weekdayFridayShort": "Fri",
+  "weekdaySaturdayShort": "Sat",
+  "weekdaySundayShort": "Sun",
+  "durationSeconds": "{seconds}s",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes}m {seconds}s",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "atSetsSummary": "{sets}×",
+  "@atSetsSummary": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      }
+    }
+  }
+}
