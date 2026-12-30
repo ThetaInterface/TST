@@ -77,7 +77,6 @@ class _WorkoutAppState extends State<WorkoutApp>
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
         ),
-        cardTheme: const CardTheme(margin: EdgeInsets.zero, elevation: 0),
       ),
       home: AnimatedBuilder(
         animation: controller,
