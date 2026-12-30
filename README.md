@@ -16,6 +16,16 @@ A Flutter desktop application for planning workouts and storing workout statisti
 - loading data when the application starts and uploading changes after edits or before the application closes;
 - a separate `<userId>.json` file for every participant.
 
+## Releases
+
+Prebuilt release archives are attached to GitHub Releases:
+
+- `TST-<version>-linux-x64.7z`
+- `TST-<version>-windows-x64.7z`
+- `TST-<version>-macos-<arch>.7z`
+
+Extract the archive for your platform and run the application (`tst_workout_statistics` on Linux, `tst_workout_statistics.exe` on Windows, or `tst_workout_statistics.app` on macOS).
+
 ## Getting started
 
 Requirements:

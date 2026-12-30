@@ -1,0 +1,195 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev liblzma-dev p7zip-full
+
+      - name: Prepare and verify
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter analyze
+          flutter test
+
+      - name: Build Linux release
+        run: flutter build linux --release
+
+      - name: Package Linux archive
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          NAME="TST-${VERSION}-linux-x64"
+          mkdir -p "dist/${NAME}"
+          cp -a build/linux/x64/release/bundle/. "dist/${NAME}/"
+          (cd dist && 7z a -t7z -mx=9 "../${NAME}.7z" "${NAME}")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: TST-*-linux-x64.7z
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package Windows archive
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $name = "TST-$version-windows-x64"
+          $sevenZip = "${env:ProgramFiles}\7-Zip\7z.exe"
+          if (-not (Test-Path $sevenZip)) {
+            $command = Get-Command 7z -ErrorAction SilentlyContinue
+            if ($command) {
+              $sevenZip = $command.Source
+            } else {
+              choco install 7zip -y --no-progress
+            }
+          }
+          if (-not (Test-Path $sevenZip)) {
+            throw "7-Zip was not found."
+          }
+          New-Item -ItemType Directory -Force "dist\$name" | Out-Null
+          Copy-Item -Recurse -Force "build\windows\x64\runner\Release\*" "dist\$name"
+          Push-Location dist
+          & $sevenZip a -t7z -mx=9 "..\$name.7z" $name
+          if ($LASTEXITCODE -ne 0) {
+            throw "7-Zip failed with exit code $LASTEXITCODE."
+          }
+          Pop-Location
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: TST-*-windows-x64.7z
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Build macOS release
+        run: flutter build macos --release
+
+      - name: Package macOS archive
+        run: |
+          set -euo pipefail
+          if ! command -v 7zz >/dev/null 2>&1 && ! command -v 7z >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install sevenzip
+          fi
+          SEVEN_ZIP="$(command -v 7zz || command -v 7z)"
+          VERSION="${GITHUB_REF_NAME#v}"
+          ARCH="$(uname -m)"
+          NAME="TST-${VERSION}-macos-${ARCH}"
+          mkdir -p "dist/${NAME}"
+          cp -R "build/macos/Build/Products/Release/tst_workout_statistics.app" "dist/${NAME}/"
+          LINK_FLAG=""
+          if "$SEVEN_ZIP" -h 2>&1 | grep -q -- '-snl'; then
+            LINK_FLAG="-snl"
+          fi
+          (cd dist && "$SEVEN_ZIP" a -t7z -mx=9 $LINK_FLAG "../${NAME}.7z" "${NAME}")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: TST-*-macos-*.7z
+          if-no-files-found: error
+
+  release:
+    needs:
+      - build-linux
+      - build-windows
+      - build-macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List release archives
+        run: ls -lh artifacts
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}" artifacts/*.7z \
+            --title "TST ${VERSION}" \
+            --notes-file - <<EOF
+          ## TST ${VERSION}
+
+          First public release of TST — a desktop workout planner and statistics tracker with Git-based synchronization.
+
+          ### Features
+
+          - workout schedules for every day of the week
+          - separate exercise cards with sets, repetitions, and rest timers
+          - daily completion tracking and participant statistics
+          - statistics for a week, month, year, all time, or a custom date range
+          - shared GitHub repository sync via Git over SSH
+          - Russian, English, Japanese, and Korean localization
+          - light, dark, and system themes
+          - settings and current-user data deletion
+
+          ### Downloads
+
+          - Linux x64: `TST-${VERSION}-linux-x64.7z`
+          - Windows x64: `TST-${VERSION}-windows-x64.7z`
+          - macOS: `TST-${VERSION}-macos-*.7z`
+
+          Extract the archive for your platform and run the application. Git and an SSH key added to GitHub are required for synchronization.
+          EOF
