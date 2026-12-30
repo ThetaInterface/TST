@@ -47,6 +47,10 @@
   "statisticsTitle": "Statistics",
   "statisticsSubtitle": "Compare participants' progress for any period",
   "participantLabel": "Participant",
+  "periodWeek": "Week",
+  "periodMonth": "Month",
+  "periodYear": "Year",
+  "periodAll": "All time",
   "dateRangeLabel": "{start} — {end}",
   "@dateRangeLabel": {
     "placeholders": {

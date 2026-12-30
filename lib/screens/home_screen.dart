@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../app_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/workout_models.dart';
+import '../utils/statistics_period.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
   int selectedWeekday = DateTime.now().weekday;
   DateTimeRange? statisticsRange;
+  StatisticsPeriod statisticsPeriod = StatisticsPeriod.month;
   String? selectedUserId;
 
   AppController get controller => widget.controller;
@@ -320,11 +322,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     final selectedUser =
         matchingUsers.isEmpty ? currentUser : matchingUsers.first;
-    final range = statisticsRange ??
-        DateTimeRange(
-          start: DateTime.now().subtract(const Duration(days: 30)),
-          end: DateTime.now(),
-        );
+    final range = resolveStatisticsPeriodRange(
+      period: statisticsPeriod,
+      now: DateTime.now(),
+      completionDateKeys: selectedUser.completions.keys,
+      customRange: statisticsRange,
+    );
     final completed = _completionCount(selectedUser, range);
     final total = _scheduledCount(selectedUser, range);
     final rate = total == 0 ? 0.0 : completed / total;
@@ -341,39 +344,74 @@ class _HomeScreenState extends State<HomeScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: Wrap(
-                spacing: 18,
-                runSpacing: 14,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    width: 230,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: selectedUser.userId,
-                      decoration: InputDecoration(
-                        labelText: l10n.participantLabel,
-                        prefixIcon: const Icon(Icons.people_outline),
-                      ),
-                      items: [
-                        for (final user in controller.users)
-                          DropdownMenuItem(
-                            value: user.userId,
-                            child: Text(user.displayName),
+                  Wrap(
+                    spacing: 18,
+                    runSpacing: 14,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 230,
+                        child: DropdownButtonFormField<String>(
+                          key: ValueKey('participant-${selectedUser.userId}'),
+                          initialValue: selectedUser.userId,
+                          decoration: InputDecoration(
+                            labelText: l10n.participantLabel,
+                            prefixIcon: const Icon(Icons.people_outline),
                           ),
-                      ],
-                      onChanged: (value) =>
-                          setState(() => selectedUserId = value),
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _chooseDateRange,
-                    icon: const Icon(Icons.date_range),
-                    label: Text(
-                      l10n.dateRangeLabel(
-                        dateFormat.format(range.start),
-                        dateFormat.format(range.end),
+                          items: [
+                            for (final user in controller.users)
+                              DropdownMenuItem(
+                                value: user.userId,
+                                child: Text(user.displayName),
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => selectedUserId = value),
+                        ),
                       ),
-                    ),
+                      OutlinedButton.icon(
+                        onPressed: () => _chooseDateRange(selectedUser),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: statisticsPeriod ==
+                                  StatisticsPeriod.custom
+                              ? Theme.of(context).colorScheme.secondaryContainer
+                              : null,
+                        ),
+                        icon: const Icon(Icons.date_range),
+                        label: Text(
+                          l10n.dateRangeLabel(
+                            dateFormat.format(range.start),
+                            dateFormat.format(range.end),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _periodChip(
+                        l10n.periodWeek,
+                        StatisticsPeriod.week,
+                      ),
+                      _periodChip(
+                        l10n.periodMonth,
+                        StatisticsPeriod.month,
+                      ),
+                      _periodChip(
+                        l10n.periodYear,
+                        StatisticsPeriod.year,
+                      ),
+                      _periodChip(
+                        l10n.periodAll,
+                        StatisticsPeriod.all,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -578,31 +616,38 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _periodChip(String label, StatisticsPeriod period) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: statisticsPeriod == period,
+      onSelected: (_) => setState(() => statisticsPeriod = period),
+    );
+  }
+
   Widget _progressChart(WorkoutData user, DateTimeRange range) {
-    final days = <DateTime>[];
-    for (var date =
-            DateTime(range.start.year, range.start.month, range.start.day);
-        !date.isAfter(range.end);
-        date = date.add(const Duration(days: 1))) {
-      days.add(date);
-    }
+    final l10n = AppLocalizations.of(context)!;
+    final buckets = _buildChartBuckets(user, range, l10n.localeName);
+    final maxCount = buckets.fold<int>(
+      0,
+      (maximum, bucket) => bucket.count > maximum ? bucket.count : maximum,
+    );
+    final color = Theme.of(context).colorScheme.primary;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (final date in days.take(31))
+        for (final bucket in buckets)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Tooltip(
-                message:
-                    '${DateFormat('dd.MM', Localizations.localeOf(context).toLanguageTag()).format(date)}: ${_completionForDate(user, date)}',
+                message: '${bucket.label}: ${bucket.count}',
                 child: Container(
-                  height: 20 + (_completionForDate(user, date) * 22),
+                  height:
+                      maxCount == 0 ? 20 : 20 + (bucket.count / maxCount * 130),
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: .75),
+                    color: color.withValues(
+                      alpha: bucket.count == 0 ? .18 : .78,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -611,6 +656,86 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
       ],
     );
+  }
+
+  List<_ChartBucket> _buildChartBuckets(
+    WorkoutData user,
+    DateTimeRange range,
+    String localeName,
+  ) {
+    final days = <DateTime>[];
+    final end = dateOnly(range.end);
+    for (var date = dateOnly(range.start);
+        !date.isAfter(end);
+        date = _nextDate(date)) {
+      days.add(date);
+    }
+    if (days.isEmpty) return const [];
+
+    final dayFormat = DateFormat('dd.MM', localeName);
+    if (days.length <= 31) {
+      return [
+        for (final date in days)
+          _ChartBucket(
+            label: dayFormat.format(date),
+            count: _completionForDate(user, date),
+          ),
+      ];
+    }
+
+    if (days.length <= 182) {
+      final buckets = <_ChartBucket>[];
+      for (var index = 0; index < days.length; index += 7) {
+        final bucketEnd = index + 7 < days.length ? index + 7 : days.length;
+        var count = 0;
+        for (var cursor = index; cursor < bucketEnd; cursor++) {
+          count += _completionForDate(user, days[cursor]);
+        }
+        buckets.add(
+          _ChartBucket(
+            label:
+                '${dayFormat.format(days[index])}–${dayFormat.format(days[bucketEnd - 1])}',
+            count: count,
+          ),
+        );
+      }
+      return buckets;
+    }
+
+    final monthBuckets = <_ChartBucket>[];
+    for (var index = 0; index < days.length;) {
+      final date = days[index];
+      var cursor = index;
+      var count = 0;
+      while (cursor < days.length &&
+          days[cursor].year == date.year &&
+          days[cursor].month == date.month) {
+        count += _completionForDate(user, days[cursor]);
+        cursor++;
+      }
+      monthBuckets.add(
+        _ChartBucket(
+          label: DateFormat('MM.yyyy', localeName).format(date),
+          count: count,
+        ),
+      );
+      index = cursor;
+    }
+    if (monthBuckets.length <= 36) return monthBuckets;
+
+    final yearBuckets = <_ChartBucket>[];
+    for (var index = 0; index < days.length;) {
+      final year = days[index].year;
+      var cursor = index;
+      var count = 0;
+      while (cursor < days.length && days[cursor].year == year) {
+        count += _completionForDate(user, days[cursor]);
+        cursor++;
+      }
+      yearBuckets.add(_ChartBucket(label: '$year', count: count));
+      index = cursor;
+    }
+    return yearBuckets;
   }
 
   Future<void> _showExerciseEditor({Exercise? existing}) async {
@@ -668,23 +793,46 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _chooseDateRange() async {
+  Future<void> _chooseDateRange(WorkoutData user) async {
+    final today = dateOnly(DateTime.now());
+    final currentRange = resolveStatisticsPeriodRange(
+      period: statisticsPeriod,
+      now: today,
+      completionDateKeys: user.completions.keys,
+      customRange: statisticsRange,
+    );
+    final firstDate = DateTime(2000);
+    var initialStart =
+        currentRange.start.isBefore(firstDate) ? firstDate : currentRange.start;
+    if (initialStart.isAfter(today)) initialStart = today;
+    var initialEnd = currentRange.end.isAfter(today) ? today : currentRange.end;
+    if (initialEnd.isBefore(initialStart)) initialEnd = initialStart;
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      initialDateRange: statisticsRange,
+      firstDate: firstDate,
+      lastDate: today,
+      initialDateRange: DateTimeRange(start: initialStart, end: initialEnd),
     );
     if (picked != null) {
-      setState(() => statisticsRange = picked);
+      setState(() {
+        statisticsRange = picked;
+        statisticsPeriod = StatisticsPeriod.custom;
+      });
     }
   }
 
+  DateTime _nextDate(DateTime date) =>
+      DateTime(date.year, date.month, date.day + 1);
+
+  DateTime _previousDate(DateTime date) =>
+      DateTime(date.year, date.month, date.day - 1);
+
   int _completionCount(WorkoutData user, DateTimeRange range) {
     var count = 0;
-    for (var date = range.start;
-        !date.isAfter(range.end);
-        date = date.add(const Duration(days: 1))) {
+    final end = dateOnly(range.end);
+    for (var date = dateOnly(range.start);
+        !date.isAfter(end);
+        date = _nextDate(date)) {
       count += _completionForDate(user, date);
     }
     return count;
@@ -692,9 +840,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _scheduledCount(WorkoutData user, DateTimeRange range) {
     var count = 0;
-    for (var date = range.start;
-        !date.isAfter(range.end);
-        date = date.add(const Duration(days: 1))) {
+    final end = dateOnly(range.end);
+    for (var date = dateOnly(range.start);
+        !date.isAfter(end);
+        date = _nextDate(date)) {
       count += user.exercisesForDay(date.weekday).length;
     }
     return count;
@@ -705,9 +854,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _activeDays(WorkoutData user, DateTimeRange range) {
     var days = 0;
-    for (var date = range.start;
-        !date.isAfter(range.end);
-        date = date.add(const Duration(days: 1))) {
+    final end = dateOnly(range.end);
+    for (var date = dateOnly(range.start);
+        !date.isAfter(end);
+        date = _nextDate(date)) {
       if (_completionForDate(user, date) > 0) days++;
     }
     return days;
@@ -715,9 +865,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _currentStreak(WorkoutData user, DateTimeRange range) {
     var streak = 0;
-    for (var date = range.end;
-        !date.isBefore(range.start);
-        date = date.subtract(const Duration(days: 1))) {
+    final start = dateOnly(range.start);
+    for (var date = dateOnly(range.end);
+        !date.isBefore(start);
+        date = _previousDate(date)) {
       if (_completionForDate(user, date) == 0) break;
       streak++;
     }
@@ -726,9 +877,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _trainingVolume(WorkoutData user, DateTimeRange range) {
     var volume = 0;
-    for (var date = range.start;
-        !date.isAfter(range.end);
-        date = date.add(const Duration(days: 1))) {
+    final end = dateOnly(range.end);
+    for (var date = dateOnly(range.start);
+        !date.isAfter(end);
+        date = _nextDate(date)) {
       final completedIds = user.completions[_dateKey(date)] ?? const <String>[];
       for (final exercise in user.exercisesForDay(date.weekday)) {
         if (completedIds.contains(exercise.id)) {
@@ -776,6 +928,13 @@ class _NavDestination {
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+}
+
+class _ChartBucket {
+  const _ChartBucket({required this.label, required this.count});
+
+  final String label;
+  final int count;
 }
 
 class ExerciseDialog extends StatefulWidget {

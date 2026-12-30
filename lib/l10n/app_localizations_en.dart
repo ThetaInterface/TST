@@ -107,6 +107,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get participantLabel => 'Participant';
 
   @override
+  String get periodWeek => 'Week';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get periodYear => 'Year';
+
+  @override
+  String get periodAll => 'All time';
+
+  @override
   String dateRangeLabel(String start, String end) {
     return '$start — $end';
   }

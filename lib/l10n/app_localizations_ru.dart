@@ -107,6 +107,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get participantLabel => 'Участник';
 
   @override
+  String get periodWeek => 'За неделю';
+
+  @override
+  String get periodMonth => 'За месяц';
+
+  @override
+  String get periodYear => 'За год';
+
+  @override
+  String get periodAll => 'За всё время';
+
+  @override
   String dateRangeLabel(String start, String end) {
     return '$start — $end';
   }

@@ -104,6 +104,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get participantLabel => '参加者';
 
   @override
+  String get periodWeek => '1週間';
+
+  @override
+  String get periodMonth => '1か月';
+
+  @override
+  String get periodYear => '1年間';
+
+  @override
+  String get periodAll => '全期間';
+
+  @override
   String dateRangeLabel(String start, String end) {
     return '$start — $end';
   }

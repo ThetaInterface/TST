@@ -104,6 +104,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get participantLabel => '참가자';
 
   @override
+  String get periodWeek => '1주';
+
+  @override
+  String get periodMonth => '1개월';
+
+  @override
+  String get periodYear => '1년';
+
+  @override
+  String get periodAll => '전체 기간';
+
+  @override
   String dateRangeLabel(String start, String end) {
     return '$start — $end';
   }

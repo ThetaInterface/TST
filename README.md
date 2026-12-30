@@ -8,7 +8,7 @@ A Flutter desktop application for planning workouts and storing workout statisti
 - separate exercise cards with sets, repetitions, rest between sets, and rest after the exercise;
 - marking exercises as completed for the current day only;
 - viewing your own statistics and the statistics of other participants in the shared repository;
-- statistics for a selected date range;
+- statistics for a week, month, year, all time, or a custom date range;
 - additional metrics including active days, current streak, training volume, and completion rate;
 - settings for the repository URL, display name, theme, and application language;
 - localization for Russian, English, Japanese, and Korean;

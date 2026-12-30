@@ -67,6 +67,33 @@ void main() {
       await tester.tap(find.text(l10n.navStatistics));
       await tester.pumpAndSettle();
       expect(find.text(l10n.completedMetric), findsOneWidget);
+      for (final periodLabel in [
+        l10n.periodWeek,
+        l10n.periodMonth,
+        l10n.periodYear,
+        l10n.periodAll,
+      ]) {
+        expect(find.text(periodLabel), findsOneWidget);
+      }
+      final monthChip = find.widgetWithText(ChoiceChip, l10n.periodMonth);
+      final yearChip = find.widgetWithText(ChoiceChip, l10n.periodYear);
+      final allChip = find.widgetWithText(ChoiceChip, l10n.periodAll);
+      expect(tester.widget<ChoiceChip>(monthChip).selected, isTrue);
+      await tester.tap(yearChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(yearChip).selected, isTrue);
+      await tester.tap(allChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(allChip).selected, isTrue);
+      await tester.tap(find.text(l10n.periodWeek));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ChoiceChip>(
+                find.widgetWithText(ChoiceChip, l10n.periodWeek))
+            .selected,
+        isTrue,
+      );
 
       await tester.tap(find.text(l10n.navSettings));
       await tester.pumpAndSettle();
