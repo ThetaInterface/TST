@@ -1,35 +1,36 @@
-# TST — статистика тренировок
+# TST — Workout Statistics
 
-Desktop-приложение на Flutter для планирования тренировок и хранения статистики в общем GitHub-репозитории.
+A Flutter desktop application for planning workouts and storing workout statistics in a shared GitHub repository.
 
-## Возможности
+## Features
 
-- расписание упражнений на каждый день недели;
-- карточка упражнения с подходами, повторениями и временем отдыха между подходами и после упражнения;
-- отметка выполненных упражнений только за текущий день;
-- статистика своего и других участников общего репозитория за выбранный период;
-- загрузка данных при открытии и выгрузка после изменения или перед закрытием приложения;
-- каждому участнику принадлежит отдельный файл `<userId>.json`.
+- workout schedules for every day of the week;
+- separate exercise cards with sets, repetitions, rest between sets, and rest after the exercise;
+- marking exercises as completed for the current day only;
+- viewing your own statistics and the statistics of other participants in the shared repository;
+- statistics for a selected date range;
+- loading data when the application starts and uploading changes after edits or before the application closes;
+- a separate `<userId>.json` file for every participant.
 
-## Запуск
+## Getting started
 
-Требования:
+Requirements:
 
-- Flutter SDK 3.22+;
-- установленный Git;
-- SSH-ключ пользователя добавлен в GitHub и проверен командой `ssh -T git@github.com`.
+- Flutter SDK 3.22 or newer;
+- Git;
+- an SSH key added to GitHub and verified with `ssh -T git@github.com`.
 
 ```bash
 flutter pub get
-flutter run -d linux # или windows / macos
+flutter run -d linux # or windows / macos
 ```
 
-При первом запуске приложение попросит SSH URL общего репозитория, уникальный ID и отображаемое имя. По умолчанию указан `git@github.com:ThetaInterface/TST.git`.
+On the first launch, the application asks for the shared repository SSH URL, a unique user ID, and a display name. The default repository is `git@github.com:ThetaInterface/TST.git`.
 
-## Формат данных
+## Data format
 
-Приложение читает только JSON-файлы в корне репозитория, содержащие поля `userId`, `displayName`, `schedule` и `completions`. При сохранении оно добавляет в git только файл текущего пользователя, поэтому интерфейс не может изменить данные другого участника.
+The application reads JSON files from the repository root containing the `userId`, `displayName`, `schedule`, and `completions` fields. When saving, it stages and commits only the current user's file, so the application cannot modify another participant's data through the UI or its own synchronization logic.
 
-## Важная деталь для пустого репозитория
+## Empty repository setup
 
-GitHub должен принять первый push хотя бы с одним коммитом. После этого приложение сможет клонировать репозиторий и создавать отдельные файлы участников.
+GitHub must accept at least one initial commit before the application can clone the repository and create participant files. After that, the application handles creating, committing, and pushing each user's JSON file automatically.
